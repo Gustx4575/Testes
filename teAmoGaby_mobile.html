@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeAmoGaby</title>
+
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 0 32px;
+            background: #fde7f3;
+            font-family: system-ui, sans-serif;
+            overflow-x: hidden;           /* evita rolagem lateral no celular */
+        }
+
+        /* ===== Título e texto ===== */
+        #titulo {
+            font-size: clamp(44px, 12vw, 100px);   /* diminui no celular */
+            line-height: 1.1;
+            text-align: center;
+            margin: 16px 0;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            background-image: linear-gradient(356deg, #000000, #ff416c, #6a11cb);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .texto {
+            width: min(900px, 92vw);
+            margin: 0 0 24px;
+            line-height: 1.6;
+            font-size: clamp(15px, 4vw, 18px);
+            text-align: center;
+        }
+
+        /* ===== Spotify ===== */
+        iframe {
+            width: min(900px, 92vw);
+            height: 200px;
+            margin: 0 0 24px;
+            border: 0;
+            border-radius: 12px;
+        }
+
+        /* ===== Carrossel ===== */
+        .carousel {
+            position: relative;
+            width: min(900px, 92vw);
+            height: clamp(380px, 70vh, 560px);
+            border-radius: 24px;
+            overflow: hidden;
+            background: #222;
+            box-shadow: 0 10px 30px rgba(0,0,0,.2);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;          /* deixa rolar a página na vertical e o swipe na horizontal */
+        }
+
+        .bg {
+            position: absolute; inset: -40px;
+            background-size: cover; background-position: center;
+            filter: blur(24px) brightness(.8);
+            transition: background-image .5s;
+        }
+
+        .track {
+            position: relative; height: 100%; display: flex;
+            transition: transform .5s cubic-bezier(.4, 0, .2, 1);
+        }
+        .slide {
+            min-width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .slide img {
+            height: 100%; max-width: 100%; object-fit: contain;
+            -webkit-user-drag: none;
+            pointer-events: none;
+        }
+
+        .counter {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(0,0,0,.55); color: #fff;
+            padding: 6px 14px; border-radius: 999px;
+            font-size: 14px; font-weight: 600;
+        }
+
+        .arrow {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 44px; height: 44px; border: 0; border-radius: 50%;
+            background: rgba(0,0,0,.5); color: #fff; font-size: 22px;
+            cursor: pointer; transition: background .2s, transform .2s;
+        }
+        .arrow.prev { left: 10px; }
+        .arrow.next { right: 10px; }
+
+        /* hover só em dispositivos com mouse (evita "hover preso" no celular) */
+        @media (hover: hover) {
+            .arrow:hover { background: rgba(0,0,0,.75); transform: translateY(-50%) scale(1.08); }
+        }
+
+        .controls {
+            position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(0,0,0,.35); padding: 8px 12px; border-radius: 999px;
+            max-width: 92%;
+        }
+        #dots {
+            display: flex; gap: 6px; align-items: center;
+            max-width: 55vw; overflow: hidden;
+        }
+        .dot {
+            flex: 0 0 auto;
+            width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0;
+            background: rgba(255,255,255,.55); cursor: pointer;
+            transition: width .3s, background .3s;
+        }
+        .dot.active { width: 28px; background: #fff; }
+        .play {
+            flex: 0 0 auto;
+            width: 34px; height: 34px; border: 0; border-radius: 50%;
+            background: rgba(255,255,255,.85); cursor: pointer; font-size: 12px;
+        }
+
+        /* ===== Joguinho ===== */
+        #joguinho {
+            width: min(1200px, 92vw);
+            height: clamp(300px, 55vh, 500px);
+            background-color: #563dbb;
+            margin: 32px 0;
+            position: relative;
+            overflow: hidden;
+            border: #545454 solid;
+            border-radius: 12px;
+            touch-action: manipulation;
+        }
+        #joguinho button {
+            position: absolute;
+            min-height: 44px;             /* tamanho bom para o dedo */
+            padding: 12px 28px;
+            font-size: 18px;
+            border: 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: top .3s, left .3s;
+        }
+        #tjoguinho {
+            text-align: center;
+            color: #fde7f3;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            font-size: clamp(32px, 9vw, 100px);
+            margin: 0;
+            padding: 20px;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <p id="titulo">Para minha <br>princesa linda!</p>
+    </div>
+
+    <p class="texto">
+        Desde o dia 23/04 eu sabia que tinha feito a melhor decisão da minha vida, eu adoro te amar todos os dias da minha vida e pensar em você o tempo inteiro.
+        Que você nunca se esqueça que eu estou aqui pra tudo que você precisar, eu vou pra sempre te amar e te apoiar todos os dias da minha vida, pois se a ti
+        me confiou para ser teu José, jamais irei deixar de te amar por coisas fúteis.
+    </p>
+
+    <iframe data-testid="embed-iframe" src="https://open.spotify.com/embed/track/3BQAK2pnTpfZvLg2MUUU5i?utm_source=generator&si=8aac0c0f649d4e19" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+
+    <!-- --------------------------------------CARROSSEL--------------------------------------------------- -->
+    <div class="carousel" id="carousel">
+        <div class="bg" id="bg"></div>
+
+        <div class="track" id="track">
+            <div class="slide"><img src="IMG_20260602_084538_889.webp" alt="Foto 1"></div>
+            <div class="slide"><img src="IMG_20261125_143348_658.webp" alt="Foto 2"></div>
+            <div class="slide"><img src="VID-20261007-WA0024_exported_4080.jpg" alt="Foto 3"></div>
+            <div class="slide"><img src="IMG_20260707_154018_929.webp" alt="Foto 4"></div>
+            <div class="slide"><img src="IMG_20260602_084601_552.webp" alt="Foto 5"></div>
+            <div class="slide"><img src="IMG_20260825_125524_580.webp" alt="Foto 6"></div>
+            <div class="slide"><img src="WA_1795093942516.jpeg" alt="Foto 7"></div>
+            <div class="slide"><img src="IMG_20260602_181244_650.webp" alt="Foto 8"></div>
+            <div class="slide"><img src="IMG_20260817_215627_054.jpg" alt="Foto 9"></div>
+            <div class="slide"><img src="IMG_20260602_084549_426.webp" alt="Foto 10"></div>
+            <div class="slide"><img src="IMG_20260620_152500_644.webp" alt="Foto 11"></div>
+        </div>
+
+        <div class="counter" id="counter"></div>
+
+        <button class="arrow prev" id="prev" aria-label="Anterior">‹</button>
+        <button class="arrow next" id="next" aria-label="Próxima">›</button>
+
+        <div class="controls" id="controls">
+            <span id="dots"></span>
+            <button class="play" id="play" aria-label="Play/Pause">▶</button>
+        </div>
+    </div>
+
+    <div id="joguinho">
+        <button id="botaoNao">Não</button>
+        <button id="botaoSim">Sim</button>
+    </div>
+
+    <script>
+    /* ================= CARROSSEL ================= */
+    const track   = document.getElementById('track');
+    const slides  = track.querySelectorAll('.slide');
+    const bg      = document.getElementById('bg');
+    const counter = document.getElementById('counter');
+    const dotsBox = document.getElementById('dots');
+    const playBtn = document.getElementById('play');
+
+    let index = 0;
+    let timer = null;
+
+    slides.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.className = 'dot';
+        d.setAttribute('aria-label', 'Foto ' + (i + 1));
+        d.onclick = () => { goTo(i); restart(); };
+        dotsBox.appendChild(d);
+    });
+    const dots = dotsBox.querySelectorAll('.dot');
+
+    function goTo(i) {
+        index = (i + slides.length) % slides.length;
+        track.style.transform = `translateX(-${index * 100}%)`;
+        bg.style.backgroundImage = `url("${slides[index].querySelector('img').src}")`;
+        counter.textContent = `${index + 1} / ${slides.length}`;
+        dots.forEach((d, n) => d.classList.toggle('active', n === index));
+    }
+
+    document.getElementById('next').onclick = () => { goTo(index + 1); restart(); };
+    document.getElementById('prev').onclick = () => { goTo(index - 1); restart(); };
+
+    function start()   { timer = setInterval(() => goTo(index + 1), 3000); playBtn.textContent = '❚❚'; }
+    function stop()    { clearInterval(timer); timer = null; playBtn.textContent = '▶'; }
+    function restart() { if (timer) { stop(); start(); } }
+    playBtn.onclick = () => (timer ? stop() : start());
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { goTo(index + 1); restart(); }
+        if (e.key === 'ArrowLeft')  { goTo(index - 1); restart(); }
+    });
+
+    // Swipe no celular
+    let startX = null, startY = null;
+    const el = document.getElementById('carousel');
+    el.addEventListener('touchstart', e => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchend', e => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        // só conta se o movimento foi mais horizontal que vertical
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+            goTo(index + (dx < 0 ? 1 : -1));
+            restart();
+        }
+        startX = startY = null;
+    }, { passive: true });
+
+    goTo(0);
+
+    /* ================= JOGUINHO ================= */
+    const joguinho = document.getElementById('joguinho');
+    const sim = document.getElementById('botaoSim');
+    const nao = document.getElementById('botaoNao');
+    const espaco = 16;
+    let jogoAtivo = true;
+
+    function centralizar() {
+        if (!jogoAtivo) return;
+        const larguraTotal = sim.offsetWidth + espaco + nao.offsetWidth;
+        const inicio = (joguinho.clientWidth - larguraTotal) / 2;
+
+        sim.style.left = inicio + 'px';
+        nao.style.left = inicio + sim.offsetWidth + espaco + 'px';
+        sim.style.top = (joguinho.clientHeight - sim.offsetHeight) / 2 + 'px';
+        nao.style.top = (joguinho.clientHeight - nao.offsetHeight) / 2 + 'px';
+    }
+
+    function mover(botao) {
+        const maxX = joguinho.clientWidth  - botao.offsetWidth;
+        const maxY = joguinho.clientHeight - botao.offsetHeight;
+        botao.style.left = Math.random() * maxX + 'px';
+        botao.style.top  = Math.random() * maxY + 'px';
+    }
+
+    window.addEventListener('load', centralizar);
+    window.addEventListener('resize', centralizar);   // reposiciona se girar o celular
+
+    // pointerenter = mouse; pointerdown = toque no celular (foge antes do clique)
+    nao.addEventListener('pointerenter', () => mover(nao));
+    nao.addEventListener('pointerdown', e => { e.preventDefault(); mover(nao); });
+    nao.addEventListener('click', () => mover(nao));
+
+    sim.addEventListener('click', teAmo);
+
+    function teAmo() {
+        jogoAtivo = false;
+        joguinho.innerHTML = `<p id="tjoguinho">EBAAAAAAAAAA VAMO CASAR AMANHÃ!</p>`;
+    }
+    </script>
+</body>
+</html>
