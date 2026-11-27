@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1 class="texto-fade">Olá, mundo!</h1>
+
+    <style>
+        .texto-fade {
+            font-size: 48px;
+            font-family: sans-serif;
+            background-image: linear-gradient(90deg, #ff4b2b, #ff416c, #6a11cb);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+        </style>
+        
+    <div id="caixa">
+    <button id="botao">Clique em mim</button>
+    </div>
+
+    <style>
+    #caixa {
+        position: relative;   /* referência para o botão */
+        width: 400px;
+        height: 300px;
+        border: 2px solid #ccc;
+        overflow: hidden;     /* opcional: esconde qualquer excesso */
+    }
+
+    #botao {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        padding: 12px 24px;
+        transition: top .3s, left .3s;
+    }
+    </style>
+
+    <script>
+        const caixa = document.getElementById('caixa');
+        const botao = document.getElementById('botao');
+
+        botao.addEventListener('click', () => {
+            const maxX = caixa.clientWidth  - botao.offsetWidth;
+            const maxY = caixa.clientHeight - botao.offsetHeight;
+
+            botao.style.left = Math.random() * maxX + 'px';
+            botao.style.top  = Math.random() * maxY + 'px';
+        });
+    </script>
+
+</body>
+</html>
